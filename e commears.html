@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxeMarket | Premium E-Commerce</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        /* Layout & Navigation */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1rem 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .nav-btn:hover {
+            color: var(--primary);
+        }
+
+        .cart-count {
+            background: var(--danger);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 99px;
+            font-weight: 600;
+        }
+
+        /* Product Grid */
+        .hero {
+            background: linear-gradient(to right, #1e293b, #334155);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            padding-bottom: 4rem;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: 1px solid var(--border);
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background-color: #f1f5f9;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-outline:hover {
+            background: var(--background);
+        }
+
+        /* Modals & Views */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .modal-content {
+            padding: 2rem;
+        }
+
+        /* Product Detail View */
+        .detail-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .detail-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .detail-image {
+            width: 100%;
+            border-radius: var(--radius);
+            object-fit: cover;
+        }
+
+        .detail-info h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-price {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .detail-desc {
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        /* Cart View */
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .qty-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cart-summary {
+            background: var(--background);
+            padding: 1.5rem;
+            border-radius: var(--radius);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .summary-total {
+            font-weight: 700;
+            font-size: 1.25rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        /* Auth Forms */
+        .auth-form {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+        }
+
+        .form-input:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 1rem;
+            color: var(--text-light);
+        }
+
+        .auth-toggle a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--text-main);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 2000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 0;
+            color: var(--text-light);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container nav-content">
+            <a href="#" class="logo" onclick="app.navigate('home')">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                Luxe<span>Market</span>
+            </a>
+            <div class="nav-actions">
+                <button class="nav-btn" id="authBtn" onclick="app.toggleAuth()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span id="authText">Login</span>
+                </button>
+                <button class="nav-btn" onclick="app.toggleCart()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="container">
+                <h1>Curated Essentials</h1>
+                <p>Discover our premium collection of lifestyle products.</p>
+            </div>
+        </section>
+
+        <!-- Product Grid -->
+        <div class="container">
+            <div class="products-grid" id="productGrid">
+                <!-- Products injected via JS -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Product Detail Modal -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal">
+            <button class="modal-close" onclick="app.closeModal('productModal')">&times;</button>
+            <div class="modal-content" id="productDetailContent">
+                <!-- Detail content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal">
+            <button class="modal-close" onclick="app.closeModal('cartModal')">&times;</button>
+            <div class="modal-content">
+                <h2 style="margin-bottom: 1.5rem;">Your Shopping Cart</h2>
+                <div id="cartContent">
+                    <!-- Cart items injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="authModal">
+        <div class="modal">
+            <button class="modal-close" onclick="app.closeModal('authModal')">&times;</button>
+            <div class="modal-content">
+                <div class="auth-form" id="authFormContainer">
+                    <!-- Auth form injected via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">Item added to cart</div>
+
+    <script>
+        // Mock Data
+        const products = [
+            {
+                id: 1,
+                name: "Air White Sneakers",
+                price: 129.99,
+                description: "Premium leather sneakers designed for all-day comfort. Features a classic silhouette with modern cushioning technology.",
+                image: "https://image.qwenlm.ai/public_source/7743fd4e-1676-4498-9f16-8fec058dabc6/183290cf8-826c-4634-81e2-e102343f7b97.png"
+            },
+            {
+                id: 2,
+                name: "Urban Leather Backpack",
+                price: 189.50,
+                description: "Handcrafted from genuine full-grain leather. Includes a padded laptop compartment and water-resistant lining.",
+                image: "https://image.qwenlm.ai/public_source/7743fd4e-1676-4498-9f16-8fec058dabc6/16afe40f2-25a1-4679-9f59-7f0e31853855.png"
+            },
+            {
+                id: 3,
+                name: "Sonic Pro Headphones",
+                price: 299.00,
+                description: "Industry-leading noise cancellation with 30-hour battery life. Immersive sound quality for audiophiles.",
+                image: "https://image.qwenlm.ai/public_source/7743fd4e-1676-4498-9f16-8fec058dabc6/1937d1e77-22d0-45dc-80d5-fbeda943740d.png"
+            },
+            {
+                id: 4,
+                name: "Classic Chronograph",
+                price: 249.99,
+                description: "Timeless design with a blue sunray dial and genuine leather strap. Water-resistant up to 50 meters.",
+                image: "https://image.qwenlm.ai/public_source/7743fd4e-1676-4498-9f16-8fec058dabc6/10477e882-5fb0-4b67-a494-7ddadb9f17ec.png"
+            },
+            {
+                id: 5,
+                name: "Mechanical Keyboard",
+                price: 159.00,
+                description: "Tactile mechanical switches with customizable RGB backlighting. Durable aluminum frame construction.",
+                image: "https://image.qwenlm.ai/public_source/7743fd4e-1676-4498-9f16-8fec058dabc6/18e741aa2-2c3c-4ad3-b940-755343c0622d.png"
+            }
+        ];
+
+        // Application State
+        const state = {
+            cart: [],
+            user: null, // { name, email }
+            isAuthModalOpen: false,
+            isLoginMode: true
+        };
+
+        const app = {
+            init: () => {
+                app.renderProducts();
+                app.updateCartUI();
+            },
+
+            // Navigation & Rendering
+            renderProducts: () => {
+                const grid = document.getElementById('productGrid');
+                grid.innerHTML = products.map(product => `
+                    <div class="product-card" onclick="app.showProductDetail(${product.id})">
+                        <img src="${product.image}" alt="${product.name}" class="product-image">
+                        <div class="product-info">
+                            <h3 class="product-title">${product.name}</h3>
+                            <div class="product-price">$${product.price.toFixed(2)}</div>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            showProductDetail: (id) => {
+                const product = products.find(p => p.id === id);
+                if (!product) return;
+
+                const content = document.getElementById('productDetailContent');
+                content.innerHTML = `
+                    <div class="detail-layout">
+                        <div>
+                            <img src="${product.image}" alt="${product.name}" class="detail-image">
+                        </div>
+                        <div class="detail-info">
+                            <h2>${product.name}</h2>
+                            <div class="detail-price">$${product.price.toFixed(2)}</div>
+                            <p class="detail-desc">${product.description}</p>
+                            <button class="btn" onclick="app.addToCart(${product.id})">Add to Cart</button>
+                            <button class="btn btn-outline" style="margin-top: 1rem;" onclick="app.closeModal('productModal')">Continue Shopping</button>
+                        </div>
+                    </div>
+                `;
+                app.openModal('productModal');
+            },
+
+            // Cart Logic
+            addToCart: (id) => {
+                const existing = state.cart.find(item => item.id === id);
+                if (existing) {
+                    existing.qty++;
+                } else {
+                    const product = products.find(p => p.id === id);
+                    state.cart.push({ ...product, qty: 1 });
+                }
+                app.updateCartUI();
+                app.closeModal('productModal');
+                app.showToast('Item added to cart');
+            },
+
+            updateCartQty: (id, change) => {
+                const item = state.cart.find(i => i.id === id);
+                if (!item) return;
+
+                item.qty += change;
+                if (item.qty <= 0) {
+                    state.cart = state.cart.filter(i => i.id !== id);
+                }
+                app.updateCartUI();
+                app.renderCartItems();
+            },
+
+            updateCartUI: () => {
+                const count = state.cart.reduce((acc, item) => acc + item.qty, 0);
+                document.getElementById('cartCount').innerText = count;
+            },
+
+            renderCartItems: () => {
+                const container = document.getElementById('cartContent');
+                if (state.cart.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <p>Your cart is empty.</p>
+                            <button class="btn btn-outline" style="margin-top: 1rem;" onclick="app.closeModal('cartModal')">Start Shopping</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const total = state.cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+
+                container.innerHTML = `
+                    <div class="cart-items">
+                        ${state.cart.map(item => `
+                            <div class="cart-item">
+                                <img src="${item.image}" alt="${item.name}">
+                                <div class="cart-item-details">
+                                    <div class="cart-item-title">${item.name}</div>
+                                    <div>$${item.price.toFixed(2)}</div>
+                                    <div class="cart-controls">
+                                        <button class="qty-btn" onclick="app.updateCartQty(${item.id}, -1)">-</button>
+                                        <span>${item.qty}</span>
+                                        <button class="qty-btn" onclick="app.updateCartQty(${item.id}, 1)">+</button>
+                                    </div>
+                                </div>
+                                <div style="font-weight: 600;">$${(item.price * item.qty).toFixed(2)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="cart-summary">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>$${total.toFixed(2)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>Free</span>
+                        </div>
+                        <div class="summary-row summary-total">
+                            <span>Total</span>
+                            <span>$${total.toFixed(2)}</span>
+                        </div>
+                        <button class="btn" style="margin-top: 1.5rem;" onclick="app.checkout()">Proceed to Checkout</button>
+                    </div>
+                `;
+            },
+
+            checkout: () => {
+                if (!state.user) {
+                    app.closeModal('cartModal');
+                    app.toggleAuth();
+                    app.showToast('Please login to checkout');
+                    return;
+                }
+                
+                // Simulate API call
+                const btn = event.target;
+                const originalText = btn.innerText;
+                btn.innerText = 'Processing...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    state.cart = [];
+                    app.updateCartUI();
+                    app.closeModal('cartModal');
+                    app.showToast('Order placed successfully!');
+                    btn.innerText = originalText;
+                    btn.disabled = false;
+                }, 1500);
+            },
+
+            // Auth Logic
+            toggleAuth: () => {
+                state.isAuthModalOpen = true;
+                app.renderAuthForm();
+                app.openModal('authModal');
+            },
+
+            renderAuthForm: () => {
+                const container = document.getElementById('authFormContainer');
+                const title = state.isLoginMode ? 'Welcome Back' : 'Create Account';
+                const submitText = state.isLoginMode ? 'Login' : 'Register';
+                const toggleText = state.isLoginMode 
+                    ? "Don't have an account? <a onclick=\"app.toggleAuthMode()\">Sign up</a>" 
+                    : "Already have an account? <a onclick=\"app.toggleAuthMode()\">Login</a>";
+
+                container.innerHTML = `
+                    <h2 style="text-align: center; margin-bottom: 1.5rem;">${title}</h2>
+                    <form onsubmit="app.handleAuthSubmit(event)">
+                        ${!state.isLoginMode ? `
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" class="form-input" required>
+                        </div>` : ''}
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-input" required>
+                        </div>
+                        <button type="submit" class="btn">${submitText}</button>
+                    </form>
+                    <div class="auth-toggle">${toggleText}</div>
+                `;
+            },
+
+            toggleAuthMode: () => {
+                state.isLoginMode = !state.isLoginMode;
+                app.renderAuthForm();
+            },
+
+            handleAuthSubmit: (e) => {
+                e.preventDefault();
+                // Simulate API call
+                const email = e.target.querySelector('input[type="email"]').value;
+                const name = state.isLoginMode ? 'Valued Customer' : e.target.querySelector('input[type="text"]').value;
+                
+                state.user = { name, email };
+                document.getElementById('authText').innerText = name.split(' ')[0];
+                app.closeModal('authModal');
+                app.showToast(state.isLoginMode ? 'Logged in successfully' : 'Account created');
+            },
+
+            // UI Helpers
+            toggleCart: () => {
+                app.renderCartItems();
+                app.openModal('cartModal');
+            },
+
+            openModal: (id) => {
+                document.getElementById(id).classList.add('active');
+                document.body.style.overflow = 'hidden';
+            },
+
+            closeModal: (id) => {
+                document.getElementById(id).classList.remove('active');
+                document.body.style.overflow = '';
+            },
+
+            showToast: (message) => {
+                const toast = document.getElementById('toast');
+                toast.innerText = message;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            }
+        };
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', app.init);
+    </script>
+</body>
+</html>
+
